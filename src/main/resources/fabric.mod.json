@@ -25,9 +25,6 @@
       "dev.smoothhud.ConfigManager"
     ]
   },
-  "resources": [
-    "assets.smoothhud"
-  ],
   "depends": {
     "fabricloader": ">=0.19.2",
     "minecraft": "~26.3",
