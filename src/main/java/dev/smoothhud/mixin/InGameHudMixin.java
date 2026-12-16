@@ -70,11 +70,11 @@ public abstract class InGameHudMixin {
 			method = "extractItemHotbar",
 			at = @At(
 					value = "INVOKE",
-					target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V",
+					target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V",
 					ordinal = 1
 			)
 	)
-	private void mod(Args args, GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+	private void mod(Args args, GuiGraphicsExtractor graphics) {
 		int baseX = (graphics.guiWidth() / 2) - 91 - 1;
 
 		args.set(2, Math.round(baseX + currentX));

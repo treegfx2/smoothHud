@@ -5,16 +5,17 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
 import net.minecraft.client.input.KeyEvent;
-import static net.minecraft.util.Mth.clamp;
+
+import static java.lang.Math.clamp;
 
 @Environment(EnvType.CLIENT)
 public class ConfigScreen extends Screen{
@@ -100,8 +101,8 @@ public class ConfigScreen extends Screen{
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
 
         float targetX = selectedSlot * 20;
 
@@ -120,7 +121,7 @@ public class ConfigScreen extends Screen{
 
         // hotbar
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 Identifier.fromNamespaceAndPath("minecraft", "textures/gui/sprites/hud/hotbar.png"),
                 hotbarX, hotbarY,
                 0, 0, 182, 22,
@@ -129,7 +130,7 @@ public class ConfigScreen extends Screen{
 
         // hotbar selection
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 Identifier.fromNamespaceAndPath("minecraft", "textures/gui/sprites/hud/hotbar_selection.png"),
                 hotbarX + roundedCurrentX, hotbarY - 1,
                 0, 0, 24, 23,
