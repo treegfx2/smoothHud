@@ -9,6 +9,7 @@ import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
@@ -52,7 +53,7 @@ public class ConfigScreen extends Screen{
         Button saveButtonWidget = Button.builder(Component.literal("Save & Exit"), (b) -> {
             ConfigManager.getConfig().speed = tempSpeed;
             if (!ConfigManager.saveConfig()) {
-                Minecraft.getInstance().getToasts().addToast(
+                Minecraft.getInstance().getToastManager().addToast(
                         new SystemToast(SystemToast.SystemToastId.UNSECURE_SERVER_WARNING,
                                 Component.literal("SmoothHud config warning"),
                                 Component.literal("Your config could not be saved correctly!")
@@ -120,8 +121,8 @@ public class ConfigScreen extends Screen{
         int hotbarY = this.height / 4 + 100;
         int roundedCurrentX = Math.round(currentX) - 1;
 
-        graphics.blitSprite(HOTBAR_SPRITE, hotbarX, hotbarY, 182, 22);
-        graphics.blitSprite(HOTBAR_SELECTION_SPRITE, hotbarX + roundedCurrentX, hotbarY - 1, 24, 23);
+        graphics.blitSprite(RenderType::guiTextured, HOTBAR_SPRITE, hotbarX, hotbarY, 182, 22);
+        graphics.blitSprite(RenderType::guiTextured, HOTBAR_SELECTION_SPRITE, hotbarX + roundedCurrentX, hotbarY - 1, 24, 23);
 
         // text
         int x = this.width / 2;

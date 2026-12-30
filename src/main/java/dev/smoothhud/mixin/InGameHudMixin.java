@@ -67,13 +67,13 @@ public abstract class InGameHudMixin {
 			method = "renderItemHotbar",
 			at = @At(
 					value = "INVOKE",
-					target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIII)V",
+					target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Ljava/util/function/Function;Lnet/minecraft/resources/ResourceLocation;IIII)V",
 					ordinal = 1
 			)
 	)
 	private void mod(Args args) {
 		int baseX = (this.minecraft.getWindow().getGuiScaledWidth() / 2) - 91 - 1;
 
-		args.set(1, Math.round(baseX + currentX));
+		args.set(2, Math.round(baseX + currentX));
 	}
 }
