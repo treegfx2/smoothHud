@@ -41,7 +41,7 @@ public abstract class InGameHudMixin {
 			if (player != lastPlayer) { reset = true; lastPlayer = player; }
 
 			long now = System.currentTimeMillis();
-			float targetX = Math.clamp(player.getInventory().selected, 0, 8) * 20;
+			float targetX = Math.clamp(player.getInventory().getSelectedSlot(), 0, 8) * 20;
 
 			if (reset) {
 				lastTickTime = now;
