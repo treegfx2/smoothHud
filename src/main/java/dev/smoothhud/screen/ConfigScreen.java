@@ -4,16 +4,13 @@ import dev.smoothhud.ConfigManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import org.jspecify.annotations.NonNull;
-import net.minecraft.client.input.KeyEvent;
+import net.minecraft.resources.ResourceLocation;
 
 import static java.lang.Math.clamp;
 
@@ -25,6 +22,9 @@ public class ConfigScreen extends Screen{
     private float tempSpeed = ConfigManager.getConfig().speed;
     private long lastTickTime = 0;
     private float currentX;
+
+    private static final ResourceLocation HOTBAR_SPRITE = ResourceLocation.withDefaultNamespace("hud/hotbar");
+    private static final ResourceLocation HOTBAR_SELECTION_SPRITE = ResourceLocation.withDefaultNamespace("hud/hotbar_selection");
 
     public ConfigScreen(Screen parent) {
         super(Component.literal("SmoothHud Config"));
@@ -49,24 +49,26 @@ public class ConfigScreen extends Screen{
             @Override protected void applyValue() {}
         };
 
-        Button saveButtonWidget = Button.builder(Component.literal("Save & Exit"), (_) -> {
+        Button saveButtonWidget = Button.builder(Component.literal("Save & Exit"), (b) -> {
             ConfigManager.getConfig().speed = tempSpeed;
             if (!ConfigManager.saveConfig()) {
-                Minecraft.getInstance().gui.toastManager().addToast(
+                Minecraft.getInstance().getToasts().addToast(
                         new SystemToast(SystemToast.SystemToastId.UNSECURE_SERVER_WARNING,
                                 Component.literal("SmoothHud config warning"),
                                 Component.literal("Your config could not be saved correctly!")
                         )
                 );
             }
-            this.minecraft.setScreenAndShow(parent);
+            assert this.minecraft != null;
+            this.minecraft.setScreen(parent);
         }).bounds(
                 this.width / 2 - 100, this.height / 4 + 48,
                 200, 20
         ).build();
 
-        Button cancelButtonWidget = Button.builder(Component.literal("Cancel"), (_) -> {
-            this.minecraft.setScreenAndShow(parent);
+        Button cancelButtonWidget = Button.builder(Component.literal("Cancel"), (b) -> {
+            assert this.minecraft != null;
+            this.minecraft.setScreen(parent);
         }).bounds(
                 this.width / 2 - 100, this.height / 4 + 72,
                 200, 20
@@ -79,14 +81,13 @@ public class ConfigScreen extends Screen{
     }
 
     @Override
-    public boolean keyPressed(KeyEvent event) {
-        int keyCode = event.key();
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         // todo: refactor to use actual keybinds
-        if (keyCode >= 30 && keyCode <= 38) {
-            selectedSlot = keyCode - 30;
+        if (keyCode >= 49 && keyCode <= 57) {
+            selectedSlot = keyCode - 49;
             return true;
         }
-        return super.keyPressed(event);
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override
@@ -101,8 +102,8 @@ public class ConfigScreen extends Screen{
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
-        super.extractRenderState(graphics);
+    public void render(GuiGraphics graphics, int i, int j, float f) {
+        super.render(graphics, i, j, f);
 
         float targetX = selectedSlot * 20;
 
@@ -119,23 +120,8 @@ public class ConfigScreen extends Screen{
         int hotbarY = this.height / 4 + 100;
         int roundedCurrentX = Math.round(currentX) - 1;
 
-        // hotbar
-        graphics.blit(
-                GuiPipeline.TEXTURED,
-                Identifier.fromNamespaceAndPath("minecraft", "textures/gui/sprites/hud/hotbar.png"),
-                hotbarX, hotbarY,
-                0, 0, 182, 22,
-                182, 22, 182, 22
-        );
-
-        // hotbar selection
-        graphics.blit(
-                GuiPipeline.TEXTURED,
-                Identifier.fromNamespaceAndPath("minecraft", "textures/gui/sprites/hud/hotbar_selection.png"),
-                hotbarX + roundedCurrentX, hotbarY - 1,
-                0, 0, 24, 23,
-                24, 23, 24, 23
-        );
+        graphics.blitSprite(HOTBAR_SPRITE, hotbarX, hotbarY, 182, 22);
+        graphics.blitSprite(HOTBAR_SELECTION_SPRITE, hotbarX + roundedCurrentX, hotbarY - 1, 24, 23);
 
         // text
         int x = this.width / 2;
@@ -143,6 +129,6 @@ public class ConfigScreen extends Screen{
 
         // light blinking effect
         int color = ((currentTime / 300) % 2 == 0) ? 0xFF555555 : 0xFF666666;
-        graphics.centeredText(this.font, "Scroll or press hotkeys to preview", x, y, color);
+        graphics.drawCenteredString(this.font, "Scroll or press hotkeys to preview", x, y, color);
     }
 }

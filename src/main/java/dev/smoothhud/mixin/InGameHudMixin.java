@@ -1,13 +1,10 @@
 package dev.smoothhud.mixin;
 
 import dev.smoothhud.ConfigManager;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.Hud;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -18,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArgs;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
-@Mixin(Hud.class)
+@Mixin(Gui.class)
 public abstract class InGameHudMixin {
 	@Final
     @Shadow
@@ -34,7 +31,7 @@ public abstract class InGameHudMixin {
 	private static Player lastPlayer = null;
 
 	@Inject(
-			method = "extractItemHotbar",
+			method = "renderItemHotbar",
 			at = @At("HEAD")
 	)
 	private void onRenderHotbar(CallbackInfo info) {
@@ -44,7 +41,7 @@ public abstract class InGameHudMixin {
 			if (player != lastPlayer) { reset = true; lastPlayer = player; }
 
 			long now = System.currentTimeMillis();
-			float targetX = Math.clamp(player.getInventory().getSelectedSlot(), 0, 8) * 20;
+			float targetX = Math.clamp(player.getInventory().selected, 0, 8) * 20;
 
 			if (reset) {
 				lastTickTime = now;
@@ -67,16 +64,16 @@ public abstract class InGameHudMixin {
 	}
 
 	@ModifyArgs(
-			method = "extractItemHotbar",
+			method = "renderItemHotbar",
 			at = @At(
 					value = "INVOKE",
-					target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V",
+					target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIII)V",
 					ordinal = 1
 			)
 	)
-	private void mod(Args args, GuiGraphicsExtractor graphics) {
-		int baseX = (graphics.guiWidth() / 2) - 91 - 1;
+	private void mod(Args args) {
+		int baseX = (this.minecraft.getWindow().getGuiScaledWidth() / 2) - 91 - 1;
 
-		args.set(2, Math.round(baseX + currentX));
+		args.set(1, Math.round(baseX + currentX));
 	}
 }
